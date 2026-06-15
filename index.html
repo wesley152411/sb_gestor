@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EventMaster - SaaS de Gestão, Logística e Networking B2B</title>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Folha de Estilos Personalizada -->
+  <link rel="stylesheet" href="index.css">
+  <!-- Supabase JS Client Client-side -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Chart.js for Analytics Charts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <!-- jsPDF Library for Logistics PDF Generation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+
+  <div class="app-container">
+    
+    <!-- SIDEBAR ESQUERDA -->
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <div class="logo-container">
+          <div class="logo-icon">E</div>
+          <span class="logo-text">EventMaster</span>
+        </div>
+        
+        <!-- Perfil Decorador Atual -->
+        <div class="user-card">
+          <img id="current-user-avatar" class="user-avatar" src="https://images.unsplash.com/photo-1560250097-0b93528c311a?w=150&h=150&fit=crop&q=80" alt="Avatar">
+          <div class="user-info">
+            <span id="current-user-name" class="user-name">Elite Decorations</span>
+            <span id="current-user-badge" class="user-badge"><i class="fa-solid fa-crown"></i> Pro Member</span>
+          </div>
+        </div>
+        
+        <!-- Navegação -->
+        <ul class="nav-menu">
+          <!-- ITEM ACORDEÃO: DASHBOARD -->
+          <li class="nav-item nav-accordion" id="nav-accordion-dashboard">
+            <a href="#" class="nav-accordion-trigger" id="accordion-trigger-dashboard">
+              <i class="fa-solid fa-chart-pie"></i>
+              <span>Dashboard</span>
+              <i class="fa-solid fa-chevron-down nav-arrow" id="accordion-arrow-dashboard"></i>
+            </a>
+            <ul class="nav-submenu" id="submenu-dashboard">
+              <li class="nav-submenu-item active" data-view="dashboard" id="submenu-item-dashboard">
+                <a href="#"><i class="fa-solid fa-gauge-high"></i> Visão Geral</a>
+              </li>
+              <li class="nav-submenu-item" data-view="analytics" id="submenu-item-analytics">
+                <a href="#"><i class="fa-solid fa-chart-line"></i> Analytics</a>
+              </li>
+              <li class="nav-submenu-item" data-view="clientdb" id="submenu-item-clientdb">
+                <a href="#"><i class="fa-solid fa-database"></i> Banco de Clientes</a>
+              </li>
+            </ul>
+          </li>
+          <li class="nav-item" data-view="inventory">
+            <a href="#"><i class="fa-solid fa-boxes-stacked"></i> Inventário</a>
+          </li>
+          <li class="nav-item" data-view="marketplace">
+            <a href="#"><i class="fa-solid fa-shop"></i> Marketplace</a>
+          </li>
+          <li class="nav-item" data-view="communication">
+            <a href="#"><i class="fa-solid fa-comments"></i> Chat & Fórum</a>
+          </li>
+          <li class="nav-item" data-view="partyform">
+            <a href="#"><i class="fa-solid fa-file-contract"></i> Formulário</a>
+          </li>
+          <li class="nav-item" data-view="settings">
+            <a href="#"><i class="fa-solid fa-gears"></i> Configurações</a>
+          </li>
+        </ul>
+      </div>
+      
+      <div class="sidebar-bottom">
+        <div class="version-tag">v2.4.0 • Antigravity</div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="main-content">
+      
+      <!-- HEADER -->
+      <header class="main-header">
+        <div class="header-title-area">
+          <h2 id="view-title" class="header-title">Dashboard</h2>
+        </div>
+        
+        <div class="header-right">
+          <!-- Notificações -->
+          <div class="notification-bell" id="bell-btn">
+            <i class="fa-solid fa-bell"></i>
+            <span class="notification-badge" id="bell-badge" style="display: none;">0</span>
+          </div>
+          
+          <!-- Dropdown de Notificações -->
+          <div class="notifications-dropdown" id="notifications-dropdown">
+            <div class="notifications-header">
+              <span>Notificações</span>
+              <button class="btn-secondary" id="clear-notifications" style="padding: 4px 8px; font-size: 11px;">Limpar</button>
+            </div>
+            <div class="notifications-list" id="notifications-list">
+              <div class="notification-item" style="text-align: center; color: var(--text-light); padding: 20px;">
+                Nenhuma notificação nova
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- CONTENT CONTAINER -->
+      <div class="content-container">
+
+        <!-- ================= VIEW: DASHBOARD (VISÃO GERAL) ================= -->
+        <section id="view-dashboard" class="view-section active">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Painel de Controle</h1>
+              <p class="page-subtitle" id="dashboard-month-label">Resumo operacional do mês vigente.</p>
+            </div>
+          </div>
+
+          <!-- Grid KPIs do Mês -->
+          <div class="dashboard-grid">
+            <div class="kpi-card">
+              <div class="kpi-icon emerald"><i class="fa-solid fa-sack-dollar"></i></div>
+              <div class="kpi-data">
+                <span class="kpi-value kpi-currency" id="kpi-faturamento">R$ 0</span>
+                <span class="kpi-label">Faturamento do Mês</span>
+                <span class="kpi-trend" id="kpi-faturamento-trend"></span>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon red"><i class="fa-solid fa-receipt"></i></div>
+              <div class="kpi-data">
+                <span class="kpi-value kpi-currency" id="kpi-custos">R$ 0</span>
+                <span class="kpi-label">Custos Totais</span>
+                <span class="kpi-trend" id="kpi-custos-trend"></span>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon indigo"><i class="fa-solid fa-chart-line"></i></div>
+              <div class="kpi-data">
+                <span class="kpi-value kpi-currency" id="kpi-lucro">R$ 0</span>
+                <span class="kpi-label">Lucro Estimado</span>
+                <span class="kpi-trend" id="kpi-lucro-trend"></span>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon amber"><i class="fa-solid fa-calendar-check"></i></div>
+              <div class="kpi-data">
+                <span class="kpi-value" id="kpi-eventos">0</span>
+                <span class="kpi-label">Eventos no Mês</span>
+                <span class="kpi-trend" id="kpi-eventos-trend"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Linha 2: Próximas Festas + Ranking de Produtos -->
+          <div class="dashboard-row-2" style="margin-bottom: 24px;">
+            <!-- Próximas Festas -->
+            <div class="dash-panel">
+              <div class="panel-title">
+                <span><i class="fa-solid fa-calendar-days" style="color: var(--primary-color); margin-right: 8px;"></i>Próximas Festas</span>
+                <span class="kpi-badge-count" id="proximas-count">0</span>
+              </div>
+              <div class="table-container" style="border: none; box-shadow: none; padding: 0;">
+                <table class="almox-table proximas-table">
+                  <thead>
+                    <tr>
+                      <th>Data</th>
+                      <th>Cliente</th>
+                      <th>Tema</th>
+                      <th>Montagem</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="table-proximas-festas">
+                    <tr><td colspan="5" class="empty-row">Nenhum evento futuro registrado.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Ranking de Produtos -->
+            <div class="dash-panel">
+              <div class="panel-title">
+                <span><i class="fa-solid fa-trophy" style="color: var(--warning-color); margin-right: 8px;"></i>Ranking de Produtos</span>
+              </div>
+              <div id="ranking-produtos-list"></div>
+            </div>
+          </div>
+
+          <!-- Linha 3: Atividades + Alertas de Insumos -->
+          <div class="dashboard-row-2">
+            <div class="dash-panel">
+              <div class="panel-title">Atividades Recentes do Marketplace</div>
+              <ul class="activity-list" id="activity-feed"></ul>
+            </div>
+            <div class="dash-panel">
+              <div class="panel-title">Alertas de Insumos <span class="card-badge private" style="font-size: 10px; font-weight: 700; background-color: var(--danger-light); color: var(--danger-color);" id="warning-badge-count">0</span></div>
+              <div id="dashboard-stock-warnings"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW: ANALYTICS ================= -->
+        <section id="view-analytics" class="view-section">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Analytics</h1>
+              <p class="page-subtitle">Inteligência de negócios gerada a partir dos dados de eventos e clientes.</p>
+            </div>
+          </div>
+
+          <!-- KPIs de Analytics -->
+          <div class="dashboard-grid" style="margin-bottom: 32px;">
+            <div class="kpi-card">
+              <div class="kpi-icon emerald"><i class="fa-solid fa-users"></i></div>
+              <div class="kpi-data">
+                <span class="kpi-value" id="an-kpi-clientes">0</span>
+                <span class="kpi-label">Total de Clientes</span>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon indigo"><i class="fa-solid fa-wallet"></i></div>
+              <div class="kpi-data">
+                <span class="kpi-value kpi-currency" id="an-kpi-ticket">R$ 0</span>
+                <span class="kpi-label">Ticket Médio</span>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon amber"><i class="fa-solid fa-star"></i></div>
+              <div class="kpi-data">
+                <span class="kpi-value" id="an-kpi-tema">—</span>
+                <span class="kpi-label">Tema Mais Solicitado</span>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon red"><i class="fa-solid fa-percent"></i></div>
+              <div class="kpi-data">
+                <span class="kpi-value" id="an-kpi-margem">0%</span>
+                <span class="kpi-label">Margem de Lucro Média</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Gráficos -->
+          <div class="analytics-grid">
+            <!-- Saúde Financeira -->
+            <div class="chart-card chart-card-wide">
+              <div class="chart-card-header">
+                <div>
+                  <div class="chart-card-title"><i class="fa-solid fa-chart-bar"></i> Saúde Financeira</div>
+                  <div class="chart-card-subtitle">Faturamento vs. Despesas — últimos 6 meses</div>
+                </div>
+              </div>
+              <div class="chart-wrapper">
+                <canvas id="chart-financeiro"></canvas>
+              </div>
+            </div>
+
+            <!-- Perfil por Tema -->
+            <div class="chart-card">
+              <div class="chart-card-header">
+                <div>
+                  <div class="chart-card-title"><i class="fa-solid fa-chart-pie"></i> Perfil de Eventos</div>
+                  <div class="chart-card-subtitle">Distribuição por categoria de tema</div>
+                </div>
+              </div>
+              <div class="chart-wrapper chart-wrapper-donut">
+                <canvas id="chart-temas"></canvas>
+              </div>
+            </div>
+
+            <!-- Evolução de Eventos -->
+            <div class="chart-card">
+              <div class="chart-card-header">
+                <div>
+                  <div class="chart-card-title"><i class="fa-solid fa-chart-line"></i> Volume de Eventos</div>
+                  <div class="chart-card-subtitle">Quantidade de eventos por mês</div>
+                </div>
+              </div>
+              <div class="chart-wrapper chart-wrapper-donut">
+                <canvas id="chart-volume"></canvas>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW: BANCO DE DADOS DE CLIENTES ================= -->
+        <section id="view-clientdb" class="view-section">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Banco de Dados de Clientes</h1>
+              <p class="page-subtitle">Acesso completo à base de eventos e clientes cadastrados.</p>
+            </div>
+            <div class="search-bar-container">
+              <i class="fa-solid fa-magnifying-glass search-bar-icon"></i>
+              <input type="text" class="search-bar-input" id="client-search" placeholder="Filtrar por nome, telefone, tema...">
+            </div>
+          </div>
+
+          <div class="dash-panel">
+            <div class="table-container">
+              <table class="almox-table">
+                <thead>
+                  <tr>
+                    <th>Nome do Cliente</th>
+                    <th>Telefone</th>
+                    <th>Endereço do Evento</th>
+                    <th>Data</th>
+                    <th>Tema da Festa</th>
+                    <th>Valor do Evento</th>
+                    <th style="width: 140px; text-align: right;">Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="table-clients-dashboard">
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW: INVENTÁRIO ================= -->
+        <section id="view-inventory" class="view-section">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Inventário</h1>
+              <p class="page-subtitle">Gerencie seu acervo de decoração e controle de materiais.</p>
+            </div>
+            
+            <div style="display: flex; gap: 12px; align-items: center;">
+              <!-- Barra de busca do Inventário -->
+              <div class="search-bar-container">
+                <i class="fa-solid fa-magnifying-glass search-bar-icon"></i>
+                <input type="text" class="search-bar-input" id="inventory-search" placeholder="Buscar itens, códigos...">
+              </div>
+
+              <!-- BOTAO: ADICIONAR (visível só na aba Acervo) -->
+              <div class="add-dropdown-wrapper" id="add-dropdown-wrapper">
+                <button class="btn-primary" id="btn-add-dropdown-trigger">
+                  <i class="fa-solid fa-plus"></i> ADICIONAR
+                </button>
+                <!-- Botão legado mantido oculto para não quebrar JS existente -->
+                <button class="btn-primary" id="btn-add-inventory-item" style="display: none;"><i class="fa-solid fa-plus"></i> ADICIONAR</button>
+                <button class="btn-primary" id="btn-add-consumable" style="display: none;"><i class="fa-solid fa-plus"></i> NOVO MATERIAL</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Novas 2 Sub Tabs -->
+          <div class="subtabs-nav">
+            <button class="subtab-btn active" data-tab="acervo">Acervo</button>
+            <button class="subtab-btn" data-tab="warehouse">Inventário</button>
+          </div>
+
+          <!-- Aba Acervo: itens avulsos + kits juntos -->
+          <div id="tab-acervo-content" class="tab-content active">
+            <div class="cards-grid" id="grid-acervo-items"></div>
+          </div>
+
+          <!-- Aba Inventário: Almoxarifado -->
+          <div id="tab-warehouse-content" class="tab-content" style="display: none;">
+            <div style="display:flex; justify-content:flex-end; margin-bottom:16px;">
+              <button class="btn-primary" id="btn-add-consumable-visible">
+                <i class="fa-solid fa-plus"></i> Novo Material
+              </button>
+            </div>
+            <div class="table-container">
+              <table class="almox-table">
+                <thead>
+                  <tr>
+                    <th>Material</th>
+                    <th>Categoria</th>
+                    <th>Qtd Atual</th>
+                    <th>Mín. Mês</th>
+                    <th style="width: 140px; text-align: right;">Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="table-consumables"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Grids legados ocultos (mantidos para não quebrar renderização) -->
+          <div id="tab-public-content" style="display:none;"><div class="cards-grid" id="grid-public-items"></div></div>
+          <div id="tab-private-content" style="display:none;"><div class="cards-grid" id="grid-private-items"></div></div>
+          <div id="tab-kits-content" style="display:none;"><div class="cards-grid" id="grid-kits"></div></div>
+        </section>
+
+        <!-- ================= VIEW: MARKETPLACE ================= -->
+        <section id="view-marketplace" class="view-section">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Marketplace Parceiro</h1>
+              <p class="page-subtitle">Alugue peças de outras decoradoras parceiras para compor seus eventos.</p>
+            </div>
+            
+            <div class="search-bar-container">
+              <i class="fa-solid fa-magnifying-glass search-bar-icon"></i>
+              <input type="text" class="search-bar-input" id="market-search" placeholder="Pesquisar no marketplace...">
+            </div>
+          </div>
+
+          <div class="marketplace-layout">
+            
+            <!-- Barra Lateral do Marketplace (Decoradoras & Carrinho) -->
+            <div class="market-sidebar">
+              <!-- Parceiras -->
+              <div class="market-filter-box">
+                <h3 class="filter-title">Decoradoras Parceiras</h3>
+                <ul class="partner-list" id="market-partner-list">
+                  <!-- Injetado dinamicamente -->
+                </ul>
+              </div>
+
+              <!-- Resumo do Carrinho -->
+              <div class="cart-summary-box">
+                <h3 class="filter-title">Seu Carrinho B2B</h3>
+                <p style="font-size: 13px; color: var(--text-secondary);">Você tem <span class="cart-items-count" id="cart-counter">0</span> itens selecionados.</p>
+                <button class="btn-primary cart-btn-open" id="btn-open-cart"><i class="fa-solid fa-cart-shopping"></i> Ver Carrinho</button>
+              </div>
+            </div>
+
+            <!-- Catálogo do Marketplace -->
+            <div class="market-catalog">
+              <div class="cards-grid" id="grid-market-items">
+                <!-- Populado dinamicamente -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW: CHAT & FÓRUM ================= -->
+        <section id="view-communication" class="view-section">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Comunidade & Networking</h1>
+              <p class="page-subtitle">Converse com parceiras e participe das discussões no fórum.</p>
+            </div>
+          </div>
+
+          <div class="communication-layout">
+            <!-- Sidebar Dupla (Chats vs Fórum) -->
+            <div class="chat-sidebar">
+              <div class="chat-sidebar-header">
+                <div class="comm-tabs-nav">
+                  <button class="comm-tab-btn active" id="comm-tab-chat-btn"><i class="fa-solid fa-comment-dots"></i> Chats</button>
+                  <button class="comm-tab-btn" id="comm-tab-forum-btn"><i class="fa-solid fa-users"></i> Fórum</button>
+                </div>
+              </div>
+              
+              <!-- Lista de Contatos do Chat -->
+              <div class="contacts-list" id="chat-contacts-list">
+                <!-- Populado dinamicamente -->
+              </div>
+
+              <!-- Lista de Categorias do Fórum (visível apenas quando aba Fórum estiver ativa) -->
+              <div class="contacts-list" id="forum-categories-list" style="display: none; padding: 16px;">
+                <h4 style="font-size: 12px; font-weight: 800; color: var(--text-light); text-transform: uppercase; margin-bottom: 12px; letter-spacing: 0.5px;">Categorias</h4>
+                <ul class="partner-list">
+                  <li class="partner-item active" data-forum-cat="Todos"><i class="fa-solid fa-folder-open"></i> Todos os Tópicos</li>
+                  <li class="partner-item" data-forum-cat="Parcerias"><i class="fa-solid fa-handshake"></i> Parcerias</li>
+                  <li class="partner-item" data-forum-cat="Fornecedores"><i class="fa-solid fa-truck"></i> Fornecedores</li>
+                  <li class="partner-item" data-forum-cat="Dicas"><i class="fa-solid fa-lightbulb"></i> Dicas & Ideias</li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Conteúdo do Chat Ativo -->
+            <div class="chat-window" id="chat-window-panel">
+              <div class="chat-window-header">
+                <img id="chat-active-avatar" class="user-avatar" src="" alt="Avatar" style="width: 36px; height: 36px; display: none;">
+                <div class="user-info">
+                  <span id="chat-active-name" class="user-name" style="font-size: 15px;">Selecione uma parceira para iniciar a conversa</span>
+                  <span id="chat-active-status" class="user-badge" style="font-size: 11px; color: var(--success-color); display: none;"><i class="fa-solid fa-circle" style="font-size: 8px;"></i> Online</span>
+                </div>
+              </div>
+              
+              <div class="chat-messages-area" id="chat-messages-container">
+                <div style="margin: auto; text-align: center; color: var(--text-light); font-size: 13px;">
+                  <i class="fa-regular fa-comments" style="font-size: 48px; margin-bottom: 16px; color: var(--border-strong);"></i>
+                  <p>Inicie um chat com as decoradoras a partir da lista ao lado para negociar locações parceiras.</p>
+                </div>
+              </div>
+              
+              <div class="chat-input-area" id="chat-input-container" style="display: none;">
+                <input type="text" class="chat-input" id="chat-input-field" placeholder="Digite sua mensagem...">
+                <button class="btn-send" id="chat-send-btn"><i class="fa-solid fa-paper-plane"></i></button>
+              </div>
+            </div>
+
+            <!-- Conteúdo do Fórum de Comunidade -->
+            <div class="forum-window" id="forum-window-panel" style="display: none;">
+              <div class="forum-header">
+                <h3 style="font-size: 16px; font-weight: 800;">Discussões Recentes</h3>
+                <button class="btn-primary" id="btn-new-forum-post"><i class="fa-solid fa-pen-to-square"></i> CRIAR TÓPICO</button>
+              </div>
+              
+              <div class="forum-feed" id="forum-posts-container">
+                <!-- Injetado dinamicamente -->
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- ================= VIEW: CONFIGURAÇÕES ================= -->
+        <section id="view-settings" class="view-section">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Configurações do Sistema</h1>
+              <p class="page-subtitle">Gerencie suas informações de perfil e configure a integração direta com a nuvem do Supabase.</p>
+            </div>
+          </div>
+
+          <div class="settings-grid">
+            <!-- Perfil da Decoradora -->
+            <div class="dash-panel">
+              <div class="panel-title">Meu Perfil de Decoradora</div>
+              <form id="profile-form">
+                <div class="form-group">
+                  <label class="form-label" for="sett-profile-name">Nome da Empresa / Decoradora</label>
+                  <input type="text" id="sett-profile-name" class="form-input" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="sett-profile-location">Localização / Área de Atuação</label>
+                  <input type="text" id="sett-profile-location" class="form-input" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="sett-profile-avatar">URL do Logotipo / Avatar</label>
+                  <input type="url" id="sett-profile-avatar" class="form-input">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Nível de Membro</label>
+                  <input type="text" id="sett-profile-membership" class="form-input" style="background: var(--bg-primary); cursor: not-allowed;" readonly>
+                </div>
+                <button type="submit" class="btn-primary">Salvar Perfil</button>
+              </form>
+            </div>
+
+            <!-- Conexão Supabase -->
+            <div class="dash-panel">
+              <div class="panel-title">Integração Supabase Cloud</div>
+              <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.5; margin-bottom: 16px;">
+                Conecte seu banco de dados Supabase para sincronização real e nuvem. Insira as credenciais do seu projeto abaixo. Se não preenchido, o app salvará dados localmente no navegador (LocalStorage).
+              </p>
+              
+              <div class="form-group">
+                <label class="form-label" for="sett-supabase-url">SUPABASE_URL</label>
+                <input type="url" id="sett-supabase-url" class="form-input" placeholder="https://xxxxxxxxx.supabase.co">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="sett-supabase-key">SUPABASE_ANON_KEY</label>
+                <input type="password" id="sett-supabase-key" class="form-input" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...">
+              </div>
+              
+              <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                <button class="btn-primary" id="btn-connect-supabase">Salvar & Conectar</button>
+                <button class="btn-secondary" id="btn-disconnect-supabase" style="display: none;">Desconectar</button>
+                <button class="btn-secondary" id="btn-seed-supabase" style="display: none;"><i class="fa-solid fa-database"></i> Popular Banco Mock</button>
+              </div>
+
+              <div id="supabase-status-indicator" class="supabase-status disconnected">
+                <i class="fa-solid fa-circle-dot"></i> <span>Supabase Desconectado (Operando Local)</span>
+              </div>
+
+              <!-- SQL Setup Toggle -->
+              <details style="margin-top: 24px; border-top: 1px solid var(--border-color); padding-top: 16px;">
+                <summary style="font-size: 13px; font-weight: 700; cursor: pointer; color: var(--primary-color);">Ver Estrutura SQL para o Editor Supabase</summary>
+                <p style="font-size: 11px; color: var(--text-secondary); margin-top: 8px; line-height: 1.4;">
+                  Copie e cole o código abaixo no menu <strong>SQL Editor</strong> do seu painel do Supabase para criar as tabelas necessárias antes de conectar:
+                </p>
+                <div class="sql-code-box">create table decorators (
+  id text primary key,
+  name text not null,
+  avatar_url text,
+  membership_level text default 'Membro',
+  location text,
+  created_at timestamp with time zone default timezone('utc'::text, now()) not null
+);
+
+create table inventory_items (
+  id text primary key,
+  decorator_id text references decorators(id) on delete cascade,
+  name text not null,
+  description text,
+  image_url text,
+  status text check (status in ('Público', 'Privado')),
+  stock_quantity integer default 0,
+  rental_price decimal(10,2) default 0.00,
+  internal_cost decimal(10,2) default 0.00,
+  created_at timestamp with time zone default timezone('utc'::text, now()) not null
+);
+
+create table consumables (
+  id text primary key,
+  decorator_id text references decorators(id) on delete cascade,
+  name text not null,
+  category text not null,
+  current_quantity integer not null,
+  min_quantity integer not null,
+  unit text not null,
+  created_at timestamp with time zone default timezone('utc'::text, now()) not null
+);
+
+create table chat_messages (
+  id text primary key,
+  sender_id text references decorators(id) on delete cascade,
+  receiver_id text references decorators(id) on delete cascade,
+  message text not null,
+  created_at timestamp with time zone default timezone('utc'::text, now()) not null
+);
+
+create table forum_posts (
+  id text primary key,
+  author_id text references decorators(id) on delete cascade,
+  title text not null,
+  content text not null,
+  category text default 'Geral',
+  created_at timestamp with time zone default timezone('utc'::text, now()) not null
+);
+
+create table rental_orders (
+  id text primary key,
+  renter_id text references decorators(id) on delete cascade,
+  owner_id text references decorators(id) on delete cascade,
+  total_value decimal(10,2) not null,
+  status text default 'Pendente',
+  created_at timestamp with time zone default timezone('utc'::text, now()) not null
+);
+
+create table clients (
+  id text primary key,
+  name text not null,
+  phone text,
+  address text,
+  theme text,
+  total_value decimal(10,2),
+  event_date date,
+  created_at timestamp with time zone default timezone('utc'::text, now()) not null
+);
+
+create table party_events (
+  id text primary key,
+  client_name text not null,
+  phone text,
+  address text,
+  setup_time text,
+  start_time text,
+  theme text,
+  total_value decimal(10,2),
+  event_date date,
+  status text check (status in ('Confirmado', 'Pendente')),
+  items jsonb,
+  created_at timestamp with time zone default timezone('utc'::text, now()) not null
+);
+
+create table kits (
+  id text primary key,
+  decorator_id text references decorators(id) on delete cascade,
+  name text not null,
+  description text,
+  image_url text,
+  value decimal(10,2) default 0.00,
+  items jsonb,
+  created_at timestamp with time zone default timezone('utc'::text, now()) not null
+);</div>
+              </details>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW: FORMULÁRIO DE CADASTRO DE FESTA (CHECKLIST) ================= -->
+        <section id="view-partyform" class="view-section">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Checklist de Festas</h1>
+              <p class="page-subtitle">Preencha os dados do cliente e selecione as peças de acervo privado para alocação.</p>
+            </div>
+            <div>
+              <button class="btn-secondary" id="btn-clear-partyform"><i class="fa-solid fa-trash"></i> Limpar Formulário</button>
+            </div>
+          </div>
+
+          <div class="settings-grid" style="grid-template-columns: 1.2fr 1fr;">
+            <!-- Formulário de Cadastro -->
+            <div class="dash-panel">
+              <div class="panel-title">1. Dados Logísticos e do Cliente</div>
+              <form id="partyform-form">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                  <div class="form-group">
+                    <label class="form-label" for="pf-client-name">Nome do Cliente</label>
+                    <input type="text" id="pf-client-name" class="form-input" placeholder="Ex: Mariana Silva" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="pf-client-phone">Telefone</label>
+                    <input type="tel" id="pf-client-phone" class="form-input" placeholder="Ex: 11988887777" required>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="pf-client-address">Endereço Completo da Entrega/Montagem</label>
+                  <input type="text" id="pf-client-address" class="form-input" placeholder="Ex: Av. Paulista, 1000 - Bela Vista, SP" required>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px;">
+                  <div class="form-group">
+                    <label class="form-label" for="pf-event-date">Data do Evento</label>
+                    <input type="date" id="pf-event-date" class="form-input" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="pf-setup-time">Horário de Chegada (Montagem)</label>
+                    <input type="time" id="pf-setup-time" class="form-input" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="pf-start-time">Horário de Início da Festa</label>
+                    <input type="time" id="pf-start-time" class="form-input" required>
+                  </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px;">
+                  <div class="form-group">
+                    <label class="form-label" for="pf-event-theme">Tema da Festa</label>
+                    <input type="text" id="pf-event-theme" class="form-input" placeholder="Ex: Casamento Boho Chic" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="pf-total-value">Valor Cobrado do Evento (R$)</label>
+                    <input type="number" id="pf-total-value" class="form-input" min="0" step="0.01" placeholder="Ex: 4500.00" required>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="pf-event-status">Status do Contrato</label>
+                  <select id="pf-event-status" class="form-input" required>
+                    <option value="Confirmado">Confirmado / Assinado (Bloqueia Estoque Físico)</option>
+                    <option value="Pendente">Pendente / Orçamento (Reserva Temporária)</option>
+                  </select>
+                </div>
+
+                <div style="margin-top: 24px; border-top: 1px solid var(--border-color); padding-top: 20px;">
+                  <button type="submit" class="btn-primary" style="width: 100%; justify-content: center; height: 48px;">
+                    <i class="fa-solid fa-cloud-arrow-up"></i> Confirmar Contrato e Gerar PDF Logístico
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Peças Selecionadas -->
+            <div class="dash-panel">
+              <div class="panel-title" style="display: flex; justify-content: space-between; align-items: center;">
+                <span>2. Peças Alocadas no Evento</span>
+                <span class="card-badge public" id="pf-items-count-badge">0 itens</span>
+              </div>
+
+              <button type="button" class="btn-add-more" id="btn-add-more-items">
+                <i class="fa-solid fa-circle-plus"></i> Adicionar Mais Itêns
+              </button>
+
+              <div class="table-container" style="border: none; box-shadow: none;">
+                <table class="almox-table" style="font-size: 12px;">
+                  <thead>
+                    <tr>
+                      <th>Peça</th>
+                      <th style="width: 90px;">Qtd Desejada</th>
+                      <th style="text-align: right; width: 100px;">Subtotal</th>
+                      <th style="width: 50px;"></th>
+                    </tr>
+                  </thead>
+                  <tbody id="pf-selected-items-table">
+                    <tr id="pf-empty-row">
+                      <td colspan="4" style="text-align: center; color: var(--text-light); padding: 30px;">
+                        Nenhuma peça selecionada. Vou ao Inventário ou use um Kit.
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- ================= SISTEMA DE MODAIS ================= -->
+
+  <!-- Modal: Item Inventário (Criar / Editar) -->
+  <div class="modal-overlay" id="modal-inventory">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title" id="inventory-modal-title">Novo Item no Acervo</h3>
+        <button class="modal-close" data-close-modal><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="inventory-form">
+        <div class="modal-body">
+          <input type="hidden" id="inv-form-id">
+          
+          <div class="form-group">
+            <label class="form-label" for="inv-form-name">Nome da Peça</label>
+            <input type="text" id="inv-form-name" class="form-input" placeholder="Ex: Cadeira Dior Resina" required>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label" for="inv-form-desc">Descrição / Detalhes</label>
+            <textarea id="inv-form-desc" class="form-input" style="height: 80px; resize: vertical;" placeholder="Dimensões, cor, material..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="inv-form-image">URL da Imagem</label>
+            <input type="url" id="inv-form-image" class="form-input" placeholder="https://exemplo.com/foto.jpg">
+            <div style="font-size: 11px; color: var(--text-light); margin-top: 4px;">
+              Sugestão: Deixe em branco para usar uma imagem padrão do sistema.
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="inv-form-qty">Qtd em Estoque</label>
+            <input type="number" id="inv-form-qty" class="form-input" min="0" value="1" required>
+          </div>
+
+          <!-- Campo oculto de status (sempre Privado por padrão, sem mostrar ao usuário) -->
+          <input type="hidden" id="inv-form-status" value="Privado">
+          <!-- Campo oculto de custo (mantido para compatibilidade com o banco) -->
+          <input type="hidden" id="inv-form-cost" value="0">
+
+          <div class="form-group">
+            <label class="form-label" for="inv-form-rental">Preço de Locação B2B (R$)</label>
+            <input type="number" id="inv-form-rental" class="form-input" min="0" step="0.01" value="0.00">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" data-close-modal>Cancelar</button>
+          <button type="submit" class="btn-primary">Salvar Item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Kit de Decoração (Criar / Editar) - NOVO DESIGN -->
+  <div class="modal-overlay" id="modal-kit">
+    <div class="modal-content kit-modal-wide">
+      <div class="modal-header">
+        <h3 class="modal-title" id="kit-modal-title">Novo Kit de Decoração</h3>
+        <button class="modal-close" data-close-modal><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="kit-form">
+        <div class="modal-body kit-modal-body">
+          <input type="hidden" id="kit-form-id">
+
+          <!-- Coluna Esquerda: Informações Básicas + Mídia -->
+          <div class="kit-modal-col">
+            <div class="form-group">
+              <label class="form-label" for="kit-form-name">Nome da Decoração</label>
+              <input type="text" id="kit-form-name" class="form-input" placeholder="Ex: Kit Seleção Brasileira" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="kit-form-desc">Descrição</label>
+              <textarea id="kit-form-desc" class="form-input" style="height: 80px; resize: vertical;" placeholder="Descreva o tema, estilo e o que está incluído..."></textarea>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Valor <span style="font-weight:400; color:var(--text-secondary);">(opcional)</span></label>
+              <div style="position:relative;">
+                <span style="position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--text-secondary); font-weight:600;">R$</span>
+                <input type="number" id="kit-form-value" class="form-input" min="0" step="0.01" placeholder="0,00" style="padding-left:36px;">
+              </div>
+            </div>
+
+            <!-- Upload de Mídia -->
+            <div class="form-group">
+              <label class="form-label">Foto de Capa</label>
+
+              <!-- Drag & Drop Zone -->
+              <div class="kit-media-dropzone" id="kit-media-dropzone">
+                <div class="kit-dropzone-inner" id="kit-dropzone-inner">
+                  <i class="fa-solid fa-cloud-arrow-up" style="font-size:28px; color:var(--primary-color); margin-bottom:8px;"></i>
+                  <p style="font-size:13px; font-weight:600; color:var(--text-primary); margin:0 0 4px;">Arraste uma foto aqui</p>
+                  <p style="font-size:11px; color:var(--text-secondary); margin:0;">ou use as opções abaixo</p>
+                </div>
+                <img id="kit-media-preview" src="" alt="Preview" style="display:none; width:100%; height:100%; object-fit:cover; border-radius:8px;">
+              </div>
+
+              <!-- File Explorer -->
+              <input type="file" id="kit-form-file" accept="image/*" style="display:none;">
+              <button type="button" class="kit-file-btn" id="kit-file-btn">
+                <i class="fa-solid fa-folder-open"></i> Selecionar Arquivo
+              </button>
+
+              <!-- URL Input -->
+              <div style="margin-top:8px;">
+                <input type="url" id="kit-form-image" class="form-input" placeholder="Ou cole aqui o link de uma imagem (https://...)" style="font-size:12px;">
+              </div>
+            </div>
+          </div>
+
+          <!-- Coluna Direita: Gerenciamento de Itens -->
+          <div class="kit-modal-col">
+            <div class="form-group" style="flex:1; display:flex; flex-direction:column;">
+              <label class="form-label">Itens do Kit</label>
+              <div style="position:relative; margin-bottom:6px;">
+                <i class="fa-solid fa-magnifying-glass search-bar-icon" style="top:50%; transform:translateY(-50%);"></i>
+                <input type="text" class="search-bar-input" id="kit-item-search" placeholder="Buscar peça existente ou digitar novo item..." style="padding-left:36px; width:100%; box-sizing:border-box;">
+              </div>
+              <!-- Botão "Criar novo item" aparece dinamicamente -->
+              <div id="kit-create-new-item-btn" style="display:none; margin-bottom:8px;">
+                <button type="button" class="kit-new-item-shortcut" id="kit-new-item-shortcut">
+                  <i class="fa-solid fa-circle-plus"></i>
+                  <span id="kit-new-item-label">+ Criar novo item</span>
+                </button>
+              </div>
+              <div id="kit-item-search-results" style="max-height:160px; overflow-y:auto; border:1px solid var(--border-color); border-radius:var(--radius-md); margin-bottom:10px;"></div>
+              <div id="kit-selected-items-list" style="flex:1; overflow-y:auto;">
+                <p style="color:var(--text-light); font-size:13px; text-align:center; padding:12px;">Nenhum item adicionado ainda.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" data-close-modal>Cancelar</button>
+          <button type="submit" class="btn-primary"><i class="fa-solid fa-layer-group"></i> Salvar Kit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Busca Rápida de Item (Adicionar Mais no Formulário) -->
+  <div class="modal-overlay" id="modal-item-search">
+    <div class="modal-content" style="max-width: 540px;">
+      <div class="modal-header">
+        <h3 class="modal-title"><i class="fa-solid fa-circle-plus" style="color: var(--primary-color);"></i> Adicionar Mais Itêns</h3>
+        <button class="modal-close" data-close-modal><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="search-bar-container" style="margin-bottom: 16px;">
+          <i class="fa-solid fa-magnifying-glass search-bar-icon"></i>
+          <input type="text" class="search-bar-input" id="item-search-query" placeholder="Buscar peça por nome...">
+        </div>
+        <!-- Botão "Criar novo item" aparece dinamicamente -->
+        <div id="quick-create-new-item-btn" style="display:none; margin-bottom:12px;">
+          <button type="button" class="kit-new-item-shortcut" id="quick-new-item-shortcut">
+            <i class="fa-solid fa-circle-plus"></i>
+            <span id="quick-new-item-label">+ Criar novo item</span>
+          </button>
+        </div>
+        <div id="item-search-results" style="max-height: 340px; overflow-y: auto;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Material Almoxarifado (Criar / Editar) -->
+  <div class="modal-overlay" id="modal-consumable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title" id="consumable-modal-title">Novo Insumo no Almoxarifado</h3>
+        <button class="modal-close" data-close-modal><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="consumable-form">
+        <div class="modal-body">
+          <input type="hidden" id="con-form-id">
+          
+          <div class="form-group">
+            <label class="form-label" for="con-form-name">Nome do Material</label>
+            <input type="text" id="con-form-name" class="form-input" placeholder="Ex: Fita Dupla Face Crepe 24mm" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="con-form-category">Categoria</label>
+            <select id="con-form-category" class="form-input" required>
+              <option value="Fitas e Fios">Fitas e Fios</option>
+              <option value="Fixação">Fixação</option>
+              <option value="Adesivos">Adesivos</option>
+              <option value="Bases">Bases</option>
+              <option value="Outros">Outros</option>
+            </select>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px;">
+            <div class="form-group">
+              <label class="form-label" for="con-form-qty">Qtd Atual</label>
+              <input type="number" id="con-form-qty" class="form-input" min="0" value="0" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="con-form-min">Qtd Mínima</label>
+              <input type="number" id="con-form-min" class="form-input" min="0" value="5" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="con-form-unit">Unidade</label>
+              <select id="con-form-unit" class="form-input" required>
+                <option value="un">un (unidades)</option>
+                <option value="pct">pct (pacotes)</option>
+                <option value="rl">rl (rolos)</option>
+                <option value="cx">cx (caixas)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" data-close-modal>Cancelar</button>
+          <button type="submit" class="btn-primary">Salvar Material</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Carrinho de Compras B2B -->
+  <div class="modal-overlay" id="modal-cart">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title">Carrinho de Locação B2B</h3>
+        <button class="modal-close" data-close-modal><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body" style="max-height: 400px; overflow-y: auto;">
+        <div id="cart-items-container">
+          <!-- Linhas do carrinho de compras -->
+        </div>
+        <div class="cart-total-row">
+          <span>Total Geral da Locação:</span>
+          <span id="cart-total-price">R$ 0,00</span>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" data-close-modal>Continuar Navegando</button>
+        <button type="button" class="btn-primary" id="btn-checkout-cart">Confirmar Reserva (iFood-Style)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Novo Tópico de Fórum -->
+  <div class="modal-overlay" id="modal-forum-post">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title">Iniciar Nova Discussão</h3>
+        <button class="modal-close" data-close-modal><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="forum-post-form">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="post-form-title">Título da Discussão</label>
+            <input type="text" id="post-form-title" class="form-input" placeholder="Ex: Dica de fornecedor de bexigas..." required>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label" for="post-form-cat">Categoria</label>
+            <select id="post-form-cat" class="form-input" required>
+              <option value="Parcerias">Parcerias</option>
+              <option value="Fornecedores">Fornecedores</option>
+              <option value="Dicas">Dicas & Ideias</option>
+              <option value="Geral">Assuntos Gerais</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="post-form-content">Conteúdo / Detalhes</label>
+            <textarea id="post-form-content" class="form-input" style="height: 120px; resize: vertical;" placeholder="Escreva o que você precisa ou quer compartilhar com as outras decoradoras..." required></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" data-close-modal>Cancelar</button>
+          <button type="submit" class="btn-primary">Publicar Tópico</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Lógica Principal do Aplicativo (Carregado como Módulo) -->
+  <script type="module" src="app.js?v=2"></script>
+</body>
+</html>

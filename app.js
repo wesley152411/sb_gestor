@@ -10,7 +10,9 @@ let selectedForumCategory = 'Todos';
 let b2bCart = []; // [{ item, quantity }]
 let systemNotifications = [];
 let selectedPartyFormItems = []; // [{ item, quantity }] para o formulário de festas
+let mypageCoverUrl = ''; // URL da foto de capa da Minha Página
 let analyticsCharts = {}; // Instâncias dos gráficos Chart.js (para destruir antes de recriar)
+let selectedItemForRent = null;
 
 // ================= PRESETS DE IMAGEM FALLBACK =================
 function getPlaceholderImage(name) {
@@ -54,8 +56,8 @@ window.addEventListener('DOMContentLoaded', async () => {
   setupEventListeners();
   loadNotifications();
   
-  // Renderizar a tela ativa inicial (Dashboard)
-  switchView('dashboard');
+  // Renderizar a tela ativa inicial (Analytics)
+  switchView('analytics');
 });
 
 // ================= GERENCIAMENTO DE INTERFACE E EVENTOS =================
@@ -197,7 +199,7 @@ function setupEventListeners() {
       const res = await db.seedSupabase();
       alert(res.message);
       if (res.success) {
-        switchView('dashboard');
+        switchView('analytics');
       }
     }
   });
@@ -339,6 +341,36 @@ function setupEventListeners() {
     processCartCheckout();
   });
 
+  // Modal: Alugar Peça Direto (Marketplace)
+  document.getElementById('rent-item-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!selectedItemForRent) return;
+
+    const dateVal = document.getElementById('rent-item-date').value;
+    const obsVal = document.getElementById('rent-item-obs').value;
+
+    const orderData = {
+      renter_id: currentDecorator.id,
+      owner_id: selectedItemForRent.decorator_id,
+      item_id: selectedItemForRent.id,
+      event_date: dateVal,
+      observation: obsVal,
+      total_value: selectedItemForRent.rental_price,
+      items: [{ item: selectedItemForRent, quantity: 1 }] // Mantido para compatibilidade com partes antigas do sistema
+    };
+
+    await db.saveRentalOrder(orderData);
+    
+    // Notificação do sistema simulando que chegou para o decorador dono da peça
+    addSystemNotification(`Sua peça "${selectedItemForRent.name}" foi solicitada para aluguel por ${currentDecorator.name}.`);
+
+    document.getElementById('modal-rent-item').classList.remove('active');
+    selectedItemForRent = null;
+    
+    // Atualiza a visualização do acervo para exibir a borda nos itens alugados
+    renderAcervoGrid();
+  });
+
   // --- FASE 2: EVENTOS E CHECKLISTS ---
   // Limpar formulário de festa
   document.getElementById('btn-clear-partyform').addEventListener('click', () => {
@@ -471,6 +503,127 @@ function setupEventListeners() {
       renderInventory();
     });
   });
+
+  // --- MINHA PÁGINA DO MARKETPLACE ---
+
+  // Botão "Minha Página" no header do marketplace
+  document.getElementById('btn-minha-pagina').addEventListener('click', () => {
+    switchView('mypage');
+  });
+
+  // Botão "Voltar ao Marketplace"
+  document.getElementById('btn-back-to-marketplace').addEventListener('click', () => {
+    switchView('marketplace');
+  });
+
+  // Botão "Editar Perfil" (abre o modal)
+  document.getElementById('btn-open-edit-profile').addEventListener('click', () => {
+    // Preenche o formulário com os dados atuais
+    document.getElementById('mypage-edit-instagram').value = currentDecorator.instagram || '';
+    document.getElementById('mypage-edit-whatsapp').value = currentDecorator.whatsapp || '';
+    document.getElementById('mypage-edit-phone').value = currentDecorator.phone || '';
+    document.getElementById('mypage-edit-location').value = currentDecorator.location || '';
+    document.getElementById('mypage-edit-about').value = currentDecorator.about || '';
+    
+    document.getElementById('modal-edit-profile').classList.add('active');
+  });
+
+  // Botão "Importar Itens do Inventário" (items section)
+  document.getElementById('btn-import-from-inventory-2').addEventListener('click', () => {
+    openImportInventoryModal();
+  });
+
+  // Cover Photo: clique para upload
+  document.getElementById('mypage-cover').addEventListener('click', () => {
+    document.getElementById('mypage-cover-file').click();
+  });
+
+  // Cover Photo: processar arquivo selecionado
+  document.getElementById('mypage-cover-file').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async (ev) => {
+      mypageCoverUrl = ev.target.result;
+      
+      // Atualiza o objeto e salva no banco de dados
+      currentDecorator = {
+        ...currentDecorator,
+        cover_url: mypageCoverUrl
+      };
+      await db.saveDecoratorProfile(currentDecorator);
+
+      const img = document.getElementById('mypage-cover-img');
+      img.src = mypageCoverUrl;
+      img.style.display = 'block';
+      addSystemNotification('Capa Atualizada', 'A foto de capa foi salva com sucesso!');
+    };
+    reader.readAsDataURL(file);
+  });
+
+  // Avatar Photo: clique para upload
+  document.getElementById('mypage-avatar').addEventListener('click', () => {
+    document.getElementById('mypage-avatar-file').click();
+  });
+  document.getElementById('current-user-avatar').addEventListener('click', () => {
+    document.getElementById('mypage-avatar-file').click();
+  });
+
+  // Avatar Photo: processar arquivo selecionado
+  document.getElementById('mypage-avatar-file').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async (ev) => {
+      const newAvatarUrl = ev.target.result;
+      
+      // Atualiza o objeto e salva no banco de dados
+      currentDecorator = {
+        ...currentDecorator,
+        avatar_url: newAvatarUrl
+      };
+      await db.saveDecoratorProfile(currentDecorator);
+
+      // Atualiza a imagem na página e na sidebar
+      document.getElementById('mypage-avatar').src = newAvatarUrl;
+      document.getElementById('current-user-avatar').src = newAvatarUrl;
+      addSystemNotification('Foto de Perfil Atualizada', 'A foto de perfil foi salva com sucesso!');
+    };
+    reader.readAsDataURL(file);
+  });
+
+
+  // Busca dinâmica no modal de importação
+  document.getElementById('import-inv-search').addEventListener('input', (e) => {
+    renderImportInventoryResults(e.target.value);
+  });
+
+  // Botão "Salvar Alterações" no Perfil
+  document.getElementById('btn-save-mypage-profile').addEventListener('click', async () => {
+    const instagram = document.getElementById('mypage-edit-instagram').value;
+    const whatsapp = document.getElementById('mypage-edit-whatsapp').value;
+    const phone = document.getElementById('mypage-edit-phone').value;
+    const location = document.getElementById('mypage-edit-location').value;
+    const about = document.getElementById('mypage-edit-about').value;
+
+    // Atualiza o objeto do decorador atual e salva no banco
+    currentDecorator = {
+      ...currentDecorator,
+      instagram,
+      whatsapp,
+      phone,
+      location,
+      about
+    };
+
+    await db.saveDecoratorProfile(currentDecorator);
+    
+    // Fecha o modal e re-renderiza toda a página com os dados atualizados
+    closeAllModals();
+    await loadMyPage();
+    updateProfileUI();
+    addSystemNotification('Perfil Atualizado', 'Suas informações públicas foram salvas no banco de dados!');
+  });
 }
 
 // Alternar visualização ativa (Roteador SPA)
@@ -486,7 +639,7 @@ async function switchView(viewName) {
   });
 
   // Se a view for do grupo do acordeão, garante que está aberto e atualiza submenu ativo
-  const dashboardViews = ['dashboard', 'analytics', 'clientdb'];
+  const dashboardViews = ['analytics', 'clientdb'];
   if (dashboardViews.includes(viewName)) {
     const accordionEl = document.getElementById('nav-accordion-dashboard');
     if (accordionEl) accordionEl.classList.add('open');
@@ -511,10 +664,7 @@ async function switchView(viewName) {
 
   // Ajustar títulos e botões de cabeçalho
   const viewTitle = document.getElementById('view-title');
-  if (viewName === 'dashboard') {
-    viewTitle.textContent = "Dashboard";
-    await loadDashboard();
-  } else if (viewName === 'analytics') {
+  if (viewName === 'analytics') {
     viewTitle.textContent = "Analytics";
     await loadAnalytics();
   } else if (viewName === 'clientdb') {
@@ -540,6 +690,9 @@ async function switchView(viewName) {
   } else if (viewName === 'marketplace') {
     viewTitle.textContent = "Marketplace B2B";
     await loadMarketplace();
+  } else if (viewName === 'mypage') {
+    viewTitle.textContent = "Minha Página";
+    await loadMyPage();
   } else if (viewName === 'communication') {
     viewTitle.textContent = "Networking B2B";
     switchCommTab(currentCommTab);
@@ -638,7 +791,7 @@ async function renderInventory(filterQuery = '') {
         <td><span class="category-pill">${c.category}</span></td>
         <td>
           <span class="qty-val">
-            ${isLow ? `<span class="low-stock-icon">âš ï¸</span>` : ''}
+            ${isLow ? `<span class="low-stock-icon"><i class="fa-solid fa-triangle-exclamation"></i></span>` : ''}
             ${c.current_quantity} ${c.unit}
           </span>
         </td>
@@ -670,10 +823,11 @@ async function renderAcervoGrid(query = '') {
   const container = document.getElementById('grid-acervo-items');
   container.innerHTML = '';
 
-  const [items, kits, events] = await Promise.all([
+  const [items, kits, events, orders] = await Promise.all([
     db.getInventoryItems(currentDecorator.id),
     db.getKits(currentDecorator.id),
-    db.getPartyEvents()
+    db.getPartyEvents(),
+    db.getRentalOrders(currentDecorator.id)
   ]);
 
   // Calcular alocações confirmadas
@@ -735,7 +889,7 @@ async function renderAcervoGrid(query = '') {
             </div>
           </div>
           <div style="font-size:11px; color:var(--text-secondary); margin-bottom:8px;">
-            ${previewItems.map(it => `${it.name} x${it.quantity}`).join(' â€¢ ')}
+            ${previewItems.map(it => `${it.name} x${it.quantity}`).join(' &bull; ')}
             ${(kit.items || []).length > 3 ? ` +${(kit.items || []).length - 3} mais` : ''}
           </div>
           <div class="card-actions" style="flex-direction: column; gap: 8px;">
@@ -767,10 +921,17 @@ async function renderAcervoGrid(query = '') {
   // --- Renderizar Itens Avulsos ---
   filteredItems.forEach(item => {
     const availableStock = item.stock_quantity - (alocated[item.id] || 0);
+    
+    // Check if there are active rentals for this item where the decorator is either the owner or the renter
+    // For simplicity, we just check if it's in the orders list
+    const activeRentals = orders.filter(o => (o.item_id === item.id || (o.items && o.items.some(i => i.item.id === item.id))) && o.status !== 'Devolvido' && o.status !== 'Cancelado');
+    const isRented = activeRentals.length > 0;
+    
     const card = document.createElement('div');
-    card.className = 'inventory-card';
+    card.className = `inventory-card ${isRented ? 'rented-item-border' : ''}`;
 
     card.innerHTML = `
+      ${isRented ? '<span class="rented-item-badge">Alugado</span>' : ''}
       <div class="card-header-img">
         <img class="card-img" src="${item.image_url}" alt="${item.name}">
         <span class="card-badge ${item.status === 'Público' ? 'public' : 'private'}">${item.status}</span>
@@ -985,7 +1146,11 @@ async function renderMarketplace(searchQuery = "") {
     `;
 
     card.querySelector('[data-add-to-cart-id]').addEventListener('click', () => {
-      addToCart(item);
+      selectedItemForRent = item;
+      document.getElementById('rent-item-name-display').textContent = item.name;
+      document.getElementById('rent-item-date').value = '';
+      document.getElementById('rent-item-obs').value = '';
+      document.getElementById('modal-rent-item').classList.add('active');
     });
 
     container.appendChild(card);
@@ -1050,7 +1215,7 @@ function openCartModal() {
         <img class="cart-item-img" src="${item.image_url}" alt="${item.name}">
         <div class="cart-item-details">
           <h4 class="cart-item-name">${item.name}</h4>
-          <span class="cart-item-price">R$ ${item.rental_price.toFixed(2)} un ââ‚¬Â¢ Sub: R$ ${subtotal.toFixed(2)}</span>
+          <span class="cart-item-price">R$ ${item.rental_price.toFixed(2)} un &bull; Sub: R$ ${subtotal.toFixed(2)}</span>
         </div>
         <div class="cart-item-qty-control">
           <button class="cart-qty-btn minus" data-cart-idx="${idx}">-</button>
@@ -1144,7 +1309,7 @@ async function processCartCheckout() {
   closeAllModals();
   
   alert("Reserva gerada com sucesso! Você receberá uma confirmação de aceitação da parceira.");
-  switchView('dashboard');
+  switchView('analytics');
 }
 
 // ================= COMUNICAÇÃO: CHAT EM TEMPO REAL SIMULADO =================
@@ -1522,7 +1687,7 @@ async function loadDashboard() {
         <td><strong>${dateFormatted}</strong></td>
         <td>${evt.client_name}</td>
         <td><span class="category-pill">${evt.theme}</span></td>
-        <td>${evt.setup_time || 'ââ‚¬â€'}</td>
+        <td>${evt.setup_time || '—'}</td>
         <td><span class="status-pill ${statusClass}">${evt.status}</span></td>
       `;
       proximasBody.appendChild(tr);
@@ -1624,7 +1789,7 @@ async function loadDashboard() {
         <img class="activity-avatar" src="${counterParty.avatar_url}" alt="Avatar">
         <div class="activity-desc">
           <p>${descriptionHTML}</p>
-          <div class="activity-time">${timeStr} ââ‚¬Â¢ Status: <strong style="color: var(--primary-color);">${order.status}</strong></div>
+          <div class="activity-time">${timeStr} &bull; Status: <strong style="color: var(--primary-color);">${order.status}</strong></div>
         </div>
       `;
       feed.appendChild(li);
@@ -1945,7 +2110,7 @@ function renderNotificationsDropdown() {
     item.innerHTML = `
       <div style="font-weight: 700; font-size: 13px; display: flex; justify-content: space-between;">
         <span>${n.title}</span>
-        ${n.isAlert ? '<span style="color: var(--danger-color);">âÅ¡⚠️ </span>' : ''}
+        ${n.isAlert ? '<span style="color: var(--danger-color);"><i class="fa-solid fa-triangle-exclamation"></i></span>' : ''}
       </div>
       <p style="font-size: 12px; color: var(--text-secondary); margin-top: 4px; line-height: 1.4;">${n.message}</p>
       <div class="time">${n.time}</div>
@@ -2225,7 +2390,7 @@ async function processPartyFormSubmit() {
   // 4. Limpar e voltar para Dashboard
   clearPartyForm();
   alert("Contrato registrado com sucesso! O download do PDF logístico foi iniciado.");
-  switchView('dashboard');
+  switchView('analytics');
 }
 
 // Renderiza a Planilha de Clientes no Dashboard com suporte a filtro
@@ -2774,5 +2939,217 @@ async function renderItemSearchResults(query) {
         }, 1500);
       }
     });
+  });
+}
+
+// ============================================================
+// ========== MINHA PÁGINA DO MARKETPLACE =====================
+// ============================================================
+
+async function loadMyPage() {
+  // Carregar foto de capa do banco de dados
+  if (currentDecorator.cover_url) {
+    mypageCoverUrl = currentDecorator.cover_url;
+    const img = document.getElementById('mypage-cover-img');
+    img.src = mypageCoverUrl;
+    img.style.display = 'block';
+  } else {
+    document.getElementById('mypage-cover-img').style.display = 'none';
+  }
+
+  // Preencher dados do perfil
+  document.getElementById('mypage-name').textContent = currentDecorator.name;
+  document.getElementById('mypage-avatar').src = currentDecorator.avatar_url;
+  const locationSpan = document.getElementById('mypage-location').querySelector('span');
+  locationSpan.textContent = currentDecorator.location;
+
+  // Badge de nível
+  const badge = document.getElementById('mypage-badge');
+  badge.innerHTML = `<i class="fa-solid fa-circle-check"></i> ${currentDecorator.membership_level}`;
+
+  // Preencher dados de exibição do perfil
+  document.getElementById('mypage-display-instagram').textContent = currentDecorator.instagram || 'Não informado';
+  document.getElementById('mypage-display-whatsapp').textContent = currentDecorator.whatsapp || 'Não informado';
+  document.getElementById('mypage-display-location').textContent = currentDecorator.location || 'Não informado';
+  
+  const aboutText = currentDecorator.about || 'Nenhuma informação sobre a empresa foi adicionada ainda. Clique no botão "Editar Perfil" para adicionar.';
+  document.getElementById('mypage-display-about').textContent = aboutText;
+
+  // Carregar itens públicos da decoradora (marketplace listings)
+  const allItems = await db.getInventoryItems(currentDecorator.id);
+  const publicItems = allItems.filter(i => i.status === 'Público');
+  const orders = await db.getRentalOrders(currentDecorator.id);
+
+  // Stats
+  document.getElementById('mypage-stat-listings').textContent = publicItems.length;
+
+  // Calcular alcance mensal simulado (baseado em quantidade de pedidos recentes)
+  const recentOrders = orders.filter(o => {
+    const d = new Date(o.created_at);
+    const now = new Date();
+    return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+  });
+  const reach = publicItems.length > 0 ? Math.max(50, publicItems.length * 48 + recentOrders.length * 120) : 0;
+  document.getElementById('mypage-stat-reach').textContent = reach > 999 ? (reach / 1000).toFixed(1) + 'k' : reach.toString();
+
+  // Taxa de contato
+  const inquiryRate = publicItems.length > 0 ? ((recentOrders.length / Math.max(1, publicItems.length)) * 100).toFixed(1) : '0.0';
+  document.getElementById('mypage-stat-inquiry').textContent = inquiryRate + '%';
+
+  // Avaliações simuladas
+  const reviewCount = Math.max(0, recentOrders.length * 3 + publicItems.length * 2);
+  document.getElementById('mypage-stat-reviews').textContent = reviewCount;
+
+  // Atualizar badge de contagem de itens
+  document.getElementById('mypage-items-count').textContent = `${publicItems.length} visíveis`;
+
+  // Renderizar itens no grid
+  renderMyPageItems(publicItems);
+}
+
+function renderMyPageItems(items) {
+  const container = document.getElementById('mypage-items-grid');
+  container.innerHTML = '';
+
+  if (items.length === 0) {
+    container.innerHTML = `
+      <div style="grid-column: 1/-1; text-align: center; padding: 60px 20px; color: var(--text-light);">
+        <i class="fa-solid fa-store-slash" style="font-size:48px; opacity:0.3; display:block; margin-bottom:16px;"></i>
+        <p style="font-size:16px; font-weight:600; margin-bottom:8px;">Nenhum item publicado no Marketplace</p>
+        <p style="font-size:13px;">Clique em <strong>Importar Itens do Inventário</strong> ou <strong>Adicionar Item</strong> para publicar seus itens.</p>
+      </div>
+    `;
+    return;
+  }
+
+  items.forEach(item => {
+    const card = document.createElement('div');
+    card.className = 'inventory-card';
+    card.innerHTML = `
+      <div class="card-header-img" style="position:relative;">
+        <img class="card-img" src="${item.image_url}" alt="${item.name}">
+        <span class="mypage-card-status confirmed">Confirmado</span>
+      </div>
+      <div class="card-body">
+        <div>
+          <h3 class="card-title">${item.name}</h3>
+          <p class="card-desc">${item.description || 'Sem descrição.'}</p>
+        </div>
+        <div>
+          <div class="card-stats">
+            <div class="stat-group">
+              <span class="stat-label">Estoque</span>
+              <span class="stat-val">${item.stock_quantity} un</span>
+            </div>
+            <div class="stat-group" style="text-align: right;">
+              <span class="stat-label">Locação B2B</span>
+              <span class="stat-val" style="color: var(--primary-color);">R$ ${item.rental_price.toFixed(2)}</span>
+            </div>
+          </div>
+          <div class="card-actions" style="margin-top:8px;">
+            <button class="card-btn-edit" style="flex:1;" data-mypage-edit="${item.id}">Editar</button>
+            <button class="card-btn-del" data-mypage-remove="${item.id}"><i class="fa-solid fa-eye-slash"></i></button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    // Editar item
+    card.querySelector(`[data-mypage-edit]`).addEventListener('click', () => {
+      openInventoryModal(item);
+    });
+
+    // Remover do marketplace (tornar privado)
+    card.querySelector(`[data-mypage-remove]`).addEventListener('click', async () => {
+      if (confirm(`Deseja remover "${item.name}" do Marketplace? O item continuará no seu inventário como Privado.`)) {
+        item.status = 'Privado';
+        await db.saveInventoryItem(item);
+        await loadMyPage();
+        addSystemNotification('Item Removido do Marketplace', `"${item.name}" agora está como Privado no seu inventário.`);
+      }
+    });
+
+    container.appendChild(card);
+  });
+}
+
+// ---- MODAL: IMPORTAR DO INVENTÁRIO ----
+async function openImportInventoryModal() {
+  const modal = document.getElementById('modal-import-inventory');
+  document.getElementById('import-inv-search').value = '';
+  await renderImportInventoryResults('');
+  modal.classList.add('active');
+  setTimeout(() => document.getElementById('import-inv-search').focus(), 100);
+}
+
+async function renderImportInventoryResults(query = '') {
+  const container = document.getElementById('import-inv-results');
+  const q = query.toLowerCase();
+
+  const items = await db.getInventoryItems(currentDecorator.id);
+  const filtered = items.filter(i =>
+    i.name.toLowerCase().includes(q) ||
+    (i.description || '').toLowerCase().includes(q)
+  );
+
+  if (filtered.length === 0) {
+    container.innerHTML = `
+      <div style="text-align:center; padding:40px; color:var(--text-light); font-size:13px;">
+        <i class="fa-solid fa-box-open" style="font-size:32px; opacity:0.3; display:block; margin-bottom:12px;"></i>
+        Nenhum item encontrado no seu inventário.
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = '';
+
+  filtered.forEach(item => {
+    const isPublic = item.status === 'Público';
+    const row = document.createElement('div');
+    row.className = 'import-inv-item';
+
+    row.innerHTML = `
+      <img class="import-inv-img" src="${item.image_url || ''}" alt="${item.name}" onerror="this.style.display='none'">
+      <div class="import-inv-info">
+        <span class="import-inv-name">${item.name}</span>
+        <span class="import-inv-meta">Estoque: ${item.stock_quantity} un • R$ ${(item.rental_price || 0).toFixed(2)}/locação</span>
+        <span class="import-inv-status ${isPublic ? 'public' : 'private'}">
+          <i class="fa-solid ${isPublic ? 'fa-eye' : 'fa-eye-slash'}"></i>
+          ${isPublic ? 'Publicado' : 'Privado'}
+        </span>
+      </div>
+      <button class="import-inv-btn ${isPublic ? 'unpublish' : 'publish'}" data-import-toggle="${item.id}">
+        ${isPublic ? '<i class="fa-solid fa-eye-slash"></i> Despublicar' : '<i class="fa-solid fa-upload"></i> Publicar'}
+      </button>
+    `;
+
+    const btn = row.querySelector('[data-import-toggle]');
+    btn.addEventListener('click', async () => {
+      item.status = isPublic ? 'Privado' : 'Público';
+
+      // Se está publicando e o preço de locação é 0, pedir um preço
+      if (item.status === 'Público' && (!item.rental_price || item.rental_price === 0)) {
+        const price = prompt(`Defina o preço de locação B2B para "${item.name}" (R$):`, '50.00');
+        if (price === null) {
+          item.status = 'Privado';
+          return;
+        }
+        item.rental_price = parseFloat(price) || 50;
+      }
+
+      await db.saveInventoryItem(item);
+
+      const action = item.status === 'Público' ? 'publicado no' : 'removido do';
+      addSystemNotification(
+        item.status === 'Público' ? 'Item Publicado' : 'Item Removido',
+        `"${item.name}" foi ${action} Marketplace.`
+      );
+
+      // Re-render the import modal
+      await renderImportInventoryResults(document.getElementById('import-inv-search').value);
+    });
+
+    container.appendChild(row);
   });
 }

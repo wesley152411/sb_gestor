@@ -453,6 +453,9 @@ export async function saveRentalOrder(order) {
   const newOrder = {
     renter_id: order.renter_id,
     owner_id: order.owner_id,
+    item_id: order.item_id,
+    event_date: order.event_date,
+    observation: order.observation,
     total_value: order.total_value,
     status: 'Pendente',
     created_at: new Date().toISOString()
@@ -468,7 +471,7 @@ export async function saveRentalOrder(order) {
   }
   const orders = getLocal('orders', initialRentalOrders);
   newOrder.id = 'ord-' + Date.now();
-  newOrder.items = order.items; // salvar detalhes localmente para o carrinho
+  newOrder.items = order.items; // manter array local se existir
   orders.unshift(newOrder);
   setLocal('orders', orders);
   return newOrder;

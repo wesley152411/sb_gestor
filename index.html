@@ -29,7 +29,7 @@
         
         <!-- Perfil Decorador Atual -->
         <div class="user-card">
-          <img id="current-user-avatar" class="user-avatar" src="https://images.unsplash.com/photo-1560250097-0b93528c311a?w=150&h=150&fit=crop&q=80" alt="Avatar">
+          <img id="current-user-avatar" class="user-avatar" src="https://images.unsplash.com/photo-1560250097-0b93528c311a?w=150&h=150&fit=crop&q=80" alt="Avatar" style="cursor: pointer;" title="Clique para alterar a foto">
           <div class="user-info">
             <span id="current-user-name" class="user-name">Elite Decorations</span>
             <span id="current-user-badge" class="user-badge"><i class="fa-solid fa-crown"></i> Pro Member</span>
@@ -46,10 +46,7 @@
               <i class="fa-solid fa-chevron-down nav-arrow" id="accordion-arrow-dashboard"></i>
             </a>
             <ul class="nav-submenu" id="submenu-dashboard">
-              <li class="nav-submenu-item active" data-view="dashboard" id="submenu-item-dashboard">
-                <a href="#"><i class="fa-solid fa-gauge-high"></i> Visão Geral</a>
-              </li>
-              <li class="nav-submenu-item" data-view="analytics" id="submenu-item-analytics">
+              <li class="nav-submenu-item active" data-view="analytics" id="submenu-item-analytics">
                 <a href="#"><i class="fa-solid fa-chart-line"></i> Analytics</a>
               </li>
               <li class="nav-submenu-item" data-view="clientdb" id="submenu-item-clientdb">
@@ -114,101 +111,9 @@
       <!-- CONTENT CONTAINER -->
       <div class="content-container">
 
-        <!-- ================= VIEW: DASHBOARD (VISÃO GERAL) ================= -->
-        <section id="view-dashboard" class="view-section active">
-          <div class="page-header">
-            <div>
-              <h1 class="page-title">Painel de Controle</h1>
-              <p class="page-subtitle" id="dashboard-month-label">Resumo operacional do mês vigente.</p>
-            </div>
-          </div>
-
-          <!-- Grid KPIs do Mês -->
-          <div class="dashboard-grid">
-            <div class="kpi-card">
-              <div class="kpi-icon emerald"><i class="fa-solid fa-sack-dollar"></i></div>
-              <div class="kpi-data">
-                <span class="kpi-value kpi-currency" id="kpi-faturamento">R$ 0</span>
-                <span class="kpi-label">Faturamento do Mês</span>
-                <span class="kpi-trend" id="kpi-faturamento-trend"></span>
-              </div>
-            </div>
-            <div class="kpi-card">
-              <div class="kpi-icon red"><i class="fa-solid fa-receipt"></i></div>
-              <div class="kpi-data">
-                <span class="kpi-value kpi-currency" id="kpi-custos">R$ 0</span>
-                <span class="kpi-label">Custos Totais</span>
-                <span class="kpi-trend" id="kpi-custos-trend"></span>
-              </div>
-            </div>
-            <div class="kpi-card">
-              <div class="kpi-icon indigo"><i class="fa-solid fa-chart-line"></i></div>
-              <div class="kpi-data">
-                <span class="kpi-value kpi-currency" id="kpi-lucro">R$ 0</span>
-                <span class="kpi-label">Lucro Estimado</span>
-                <span class="kpi-trend" id="kpi-lucro-trend"></span>
-              </div>
-            </div>
-            <div class="kpi-card">
-              <div class="kpi-icon amber"><i class="fa-solid fa-calendar-check"></i></div>
-              <div class="kpi-data">
-                <span class="kpi-value" id="kpi-eventos">0</span>
-                <span class="kpi-label">Eventos no Mês</span>
-                <span class="kpi-trend" id="kpi-eventos-trend"></span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Linha 2: Próximas Festas + Ranking de Produtos -->
-          <div class="dashboard-row-2" style="margin-bottom: 24px;">
-            <!-- Próximas Festas -->
-            <div class="dash-panel">
-              <div class="panel-title">
-                <span><i class="fa-solid fa-calendar-days" style="color: var(--primary-color); margin-right: 8px;"></i>Próximas Festas</span>
-                <span class="kpi-badge-count" id="proximas-count">0</span>
-              </div>
-              <div class="table-container" style="border: none; box-shadow: none; padding: 0;">
-                <table class="almox-table proximas-table">
-                  <thead>
-                    <tr>
-                      <th>Data</th>
-                      <th>Cliente</th>
-                      <th>Tema</th>
-                      <th>Montagem</th>
-                      <th>Status</th>
-                    </tr>
-                  </thead>
-                  <tbody id="table-proximas-festas">
-                    <tr><td colspan="5" class="empty-row">Nenhum evento futuro registrado.</td></tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            <!-- Ranking de Produtos -->
-            <div class="dash-panel">
-              <div class="panel-title">
-                <span><i class="fa-solid fa-trophy" style="color: var(--warning-color); margin-right: 8px;"></i>Ranking de Produtos</span>
-              </div>
-              <div id="ranking-produtos-list"></div>
-            </div>
-          </div>
-
-          <!-- Linha 3: Atividades + Alertas de Insumos -->
-          <div class="dashboard-row-2">
-            <div class="dash-panel">
-              <div class="panel-title">Atividades Recentes do Marketplace</div>
-              <ul class="activity-list" id="activity-feed"></ul>
-            </div>
-            <div class="dash-panel">
-              <div class="panel-title">Alertas de Insumos <span class="card-badge private" style="font-size: 10px; font-weight: 700; background-color: var(--danger-light); color: var(--danger-color);" id="warning-badge-count">0</span></div>
-              <div id="dashboard-stock-warnings"></div>
-            </div>
-          </div>
-        </section>
 
         <!-- ================= VIEW: ANALYTICS ================= -->
-        <section id="view-analytics" class="view-section">
+        <section id="view-analytics" class="view-section active">
           <div class="page-header">
             <div>
               <h1 class="page-title">Analytics</h1>
@@ -399,10 +304,14 @@
               <h1 class="page-title">Marketplace Parceiro</h1>
               <p class="page-subtitle">Alugue peças de outras decoradoras parceiras para compor seus eventos.</p>
             </div>
-            
-            <div class="search-bar-container">
-              <i class="fa-solid fa-magnifying-glass search-bar-icon"></i>
-              <input type="text" class="search-bar-input" id="market-search" placeholder="Pesquisar no marketplace...">
+            <div style="display: flex; gap: 12px; align-items: center;">
+              <div class="search-bar-container">
+                <i class="fa-solid fa-magnifying-glass search-bar-icon"></i>
+                <input type="text" class="search-bar-input" id="market-search" placeholder="Pesquisar no marketplace...">
+              </div>
+              <button class="btn-primary" id="btn-minha-pagina">
+                <i class="fa-solid fa-user"></i> Minha página
+              </button>
             </div>
           </div>
 
@@ -432,6 +341,176 @@
                 <!-- Populado dinamicamente -->
               </div>
             </div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW: MINHA PÁGINA (MARKETPLACE) ================= -->
+        <section id="view-mypage" class="view-section">
+          <!-- Cover Photo Area -->
+          <div class="mypage-cover-wrapper">
+            <div class="mypage-cover" id="mypage-cover">
+              <img id="mypage-cover-img" class="mypage-cover-img" src="" alt="Capa">
+              <div class="mypage-cover-overlay" id="mypage-cover-overlay">
+                <i class="fa-solid fa-camera"></i>
+                <span>Alterar foto de capa</span>
+              </div>
+              <input type="file" id="mypage-cover-file" accept="image/*" style="display:none;">
+            </div>
+            <!-- Profile Card floating over cover -->
+            <div class="mypage-profile-card">
+              <img id="mypage-avatar" class="mypage-profile-avatar-sharp" src="" alt="Avatar" style="cursor: pointer;" title="Clique para alterar a foto">
+              <input type="file" id="mypage-avatar-file" accept="image/*" style="display:none;">
+              <div class="mypage-profile-info">
+                <h2 id="mypage-name" class="mypage-profile-name"></h2>
+                <div class="mypage-profile-meta">
+                  <span id="mypage-location" class="mypage-meta-item">
+                    <i class="fa-solid fa-location-dot"></i> <span></span>
+                  </span>
+                  <span id="mypage-badge" class="mypage-meta-item badge">
+                    <i class="fa-solid fa-circle-check"></i> Especialista Verificada
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stats Row -->
+          <div class="mypage-stats-row">
+            <div class="mypage-stat-card">
+              <span class="mypage-stat-label">Listagens Ativas</span>
+              <span class="mypage-stat-value" id="mypage-stat-listings">0</span>
+            </div>
+            <div class="mypage-stat-card">
+              <span class="mypage-stat-label">Alcance Mensal</span>
+              <span class="mypage-stat-value" id="mypage-stat-reach">—</span>
+            </div>
+            <div class="mypage-stat-card">
+              <span class="mypage-stat-label">Taxa de Contato</span>
+              <span class="mypage-stat-value" id="mypage-stat-inquiry">—</span>
+            </div>
+            <div class="mypage-stat-card">
+              <span class="mypage-stat-label">Avaliações</span>
+              <span class="mypage-stat-value" id="mypage-stat-reviews">—</span>
+            </div>
+          </div>
+
+          <!-- Modal Editar Perfil -->
+          <div class="modal-overlay" id="modal-edit-profile">
+            <div class="modal-content" style="max-width: 500px;">
+              <div class="modal-header">
+                <h3 class="modal-title"><i class="fa-solid fa-user-pen" style="color: var(--primary-color); margin-right: 8px;"></i> Editar Perfil Público</h3>
+                <button class="modal-close" data-close-modal><i class="fa-solid fa-times"></i></button>
+              </div>
+              <div class="modal-body">
+                <div style="display: flex; flex-direction: column; gap: 16px;">
+                  <div class="form-group">
+                    <label class="form-label" style="font-size: 13px; font-weight: 700; color: var(--text-main); margin-bottom: 6px; display: block;">Instagram</label>
+                    <input type="text" class="search-bar-input" id="mypage-edit-instagram" placeholder="@seu.instagram" style="width: 100%;">
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" style="font-size: 13px; font-weight: 700; color: var(--text-main); margin-bottom: 6px; display: block;">WhatsApp</label>
+                    <input type="text" class="search-bar-input" id="mypage-edit-whatsapp" placeholder="(11) 99999-9999" style="width: 100%;">
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" style="font-size: 13px; font-weight: 700; color: var(--text-main); margin-bottom: 6px; display: block;">Telefone Secundário (Opcional)</label>
+                    <input type="text" class="search-bar-input" id="mypage-edit-phone" placeholder="(11) 3333-3333" style="width: 100%;">
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" style="font-size: 13px; font-weight: 700; color: var(--text-main); margin-bottom: 6px; display: block;">Localização</label>
+                    <input type="text" class="search-bar-input" id="mypage-edit-location" placeholder="Ex: São Paulo, SP" style="width: 100%;">
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" style="font-size: 13px; font-weight: 700; color: var(--text-main); margin-bottom: 6px; display: block;">Sobre a Empresa</label>
+                    <textarea class="search-bar-input" id="mypage-edit-about" rows="4" placeholder="Conte um pouco sobre sua empresa, sua história e seus diferenciais..." style="width: 100%; resize: vertical; min-height: 100px; padding-top: 12px; font-family: inherit;"></textarea>
+                  </div>
+                </div>
+              </div>
+              <div class="modal-footer" style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px;">
+                <button class="btn-secondary" data-close-modal>Cancelar</button>
+                <button class="btn-primary" id="btn-save-mypage-profile">
+                  <i class="fa-solid fa-save"></i> Salvar Alterações
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div style="display: flex; justify-content: flex-end; margin-bottom: 16px;">
+            <button class="btn-secondary" id="btn-open-edit-profile" style="border-radius: 20px; padding: 6px 16px; font-weight: 600;">
+              Editar Perfil
+            </button>
+          </div>
+          
+          <div id="mypage-tab-items" class="mypage-tab-content">
+            
+            <!-- Contact Row -->
+            <div class="mypage-contact-row">
+              <div class="mypage-contact-card">
+                <div class="contact-icon"><i class="fa-brands fa-whatsapp"></i></div>
+                <div class="contact-text">
+                  <span class="contact-label">WhatsApp</span>
+                  <span class="contact-value" id="mypage-display-whatsapp">Não informado</span>
+                </div>
+              </div>
+              <div class="mypage-contact-card">
+                <div class="contact-icon"><i class="fa-brands fa-instagram"></i></div>
+                <div class="contact-text">
+                  <span class="contact-label">Instagram</span>
+                  <span class="contact-value" id="mypage-display-instagram">Não informado</span>
+                </div>
+              </div>
+              <div class="mypage-contact-card">
+                <div class="contact-icon"><i class="fa-solid fa-location-dot"></i></div>
+                <div class="contact-text">
+                  <span class="contact-label">Localização</span>
+                  <span class="contact-value" id="mypage-display-location">Não informado</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- About Card -->
+            <div class="mypage-about-card">
+              <h3 class="about-title"><i class="fa-solid fa-circle-info"></i> Sobre a Empresa</h3>
+              <p class="about-text" id="mypage-display-about">
+                Nenhuma informação sobre a empresa foi adicionada ainda. Clique na aba "Editar Perfil" para adicionar.
+              </p>
+            </div>
+
+            <!-- Items Header -->
+            <div class="mypage-items-header">
+              <div class="mypage-items-title">
+                <i class="fa-solid fa-store"></i> Meus Itens no Marketplace
+                <span class="mypage-items-count-badge" id="mypage-items-count">0 visíveis</span>
+              </div>
+              <div style="display:flex; gap:10px; align-items:center;">
+                <button class="btn-secondary mypage-view-btn active" id="mypage-view-grid" title="Grade">
+                  <i class="fa-solid fa-grid-2"></i>
+                </button>
+                <button class="btn-secondary mypage-view-btn" id="mypage-view-list" title="Lista">
+                  <i class="fa-solid fa-list"></i>
+                </button>
+                <button class="btn-primary" id="btn-import-from-inventory-2">
+                  <i class="fa-solid fa-plus"></i> Adicionar Item
+                </button>
+              </div>
+            </div>
+
+            <!-- Items Grid -->
+            <div class="cards-grid" id="mypage-items-grid">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          </div>
+
+          <!-- Back to marketplace link -->
+          <div style="margin-top:32px; text-align:center;">
+            <button class="btn-secondary" id="btn-back-to-marketplace">
+              <i class="fa-solid fa-arrow-left"></i> Voltar ao Marketplace
+            </button>
           </div>
         </section>
 
@@ -581,6 +660,11 @@
   avatar_url text,
   membership_level text default 'Membro',
   location text,
+  instagram text,
+  whatsapp text,
+  phone text,
+  about text,
+  cover_url text,
   created_at timestamp with time zone default timezone('utc'::text, now()) not null
 );
 
@@ -629,6 +713,9 @@ create table rental_orders (
   id text primary key,
   renter_id text references decorators(id) on delete cascade,
   owner_id text references decorators(id) on delete cascade,
+  item_id text references inventory_items(id),
+  event_date date,
+  observation text,
   total_value decimal(10,2) not null,
   status text default 'Pendente',
   created_at timestamp with time zone default timezone('utc'::text, now()) not null
@@ -1032,6 +1119,35 @@ create table kits (
     </div>
   </div>
 
+  <!-- Modal: Alugar Peça (Direto) -->
+  <div class="modal-overlay" id="modal-rent-item">
+    <div class="modal-content" style="max-width: 400px;">
+      <div class="modal-header">
+        <h3 class="modal-title"><i class="fa-solid fa-calendar-check" style="color: var(--primary-color); margin-right: 8px;"></i> Solicitar Locação</h3>
+        <button class="modal-close" data-close-modal><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="rent-item-form">
+        <div class="modal-body">
+          <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 16px;">
+            Você está solicitando o aluguel de <strong id="rent-item-name-display" style="color: var(--text-main);"></strong>.
+          </p>
+          <div class="form-group">
+            <label class="form-label" for="rent-item-date">Data do Evento</label>
+            <input type="date" id="rent-item-date" class="form-input" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="rent-item-obs">Observações</label>
+            <textarea id="rent-item-obs" class="form-input" rows="3" placeholder="Local do evento, horário de retirada, etc."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" data-close-modal>Cancelar</button>
+          <button type="submit" class="btn-primary" id="btn-confirm-rent"><i class="fa-solid fa-check"></i> Confirmar Locação</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Modal: Novo Tópico de Fórum -->
   <div class="modal-overlay" id="modal-forum-post">
     <div class="modal-content">
@@ -1069,7 +1185,32 @@ create table kits (
     </div>
   </div>
 
+  <!-- Modal: Importar Itens do Inventário para o Marketplace -->
+  <div class="modal-overlay" id="modal-import-inventory">
+    <div class="modal-content kit-modal-wide">
+      <div class="modal-header">
+        <h3 class="modal-title"><i class="fa-solid fa-download" style="color: var(--primary-color); margin-right:8px;"></i> Importar do Inventário</h3>
+        <button class="modal-close" data-close-modal><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:13px; color:var(--text-secondary); margin-bottom:16px; line-height:1.5;">
+          Selecione os itens do seu inventário que deseja publicar no Marketplace. Ao importar, o item ficará visível para outras decoradoras alugarem.
+        </p>
+        <div class="search-bar-container" style="width:100%; margin-bottom:16px;">
+          <i class="fa-solid fa-magnifying-glass search-bar-icon"></i>
+          <input type="text" class="search-bar-input" id="import-inv-search" placeholder="Buscar item no inventário..." style="width:100%;">
+        </div>
+        <div id="import-inv-results" style="max-height:400px; overflow-y:auto;">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" data-close-modal>Fechar</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Lógica Principal do Aplicativo (Carregado como Módulo) -->
-  <script type="module" src="app.js?v=2"></script>
+  <script src="app.js?v=6" type="module"></script>
 </body>
 </html>

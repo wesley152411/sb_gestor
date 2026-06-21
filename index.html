@@ -500,10 +500,7 @@
 
             <!-- Items Grid -->
             <div class="cards-grid" id="mypage-items-grid">
-              <!-- Populated dynamically -->
             </div>
-          </div>
-
           </div>
 
           <!-- Back to marketplace link -->
@@ -622,143 +619,7 @@
               </form>
             </div>
 
-            <!-- Conexão Supabase -->
-            <div class="dash-panel">
-              <div class="panel-title">Integração Supabase Cloud</div>
-              <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.5; margin-bottom: 16px;">
-                Conecte seu banco de dados Supabase para sincronização real e nuvem. Insira as credenciais do seu projeto abaixo. Se não preenchido, o app salvará dados localmente no navegador (LocalStorage).
-              </p>
-              
-              <div class="form-group">
-                <label class="form-label" for="sett-supabase-url">SUPABASE_URL</label>
-                <input type="url" id="sett-supabase-url" class="form-input" placeholder="https://xxxxxxxxx.supabase.co">
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="sett-supabase-key">SUPABASE_ANON_KEY</label>
-                <input type="password" id="sett-supabase-key" class="form-input" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...">
-              </div>
-              
-              <div style="display: flex; gap: 12px; flex-wrap: wrap;">
-                <button class="btn-primary" id="btn-connect-supabase">Salvar & Conectar</button>
-                <button class="btn-secondary" id="btn-disconnect-supabase" style="display: none;">Desconectar</button>
-                <button class="btn-secondary" id="btn-seed-supabase" style="display: none;"><i class="fa-solid fa-database"></i> Popular Banco Mock</button>
-              </div>
 
-              <div id="supabase-status-indicator" class="supabase-status disconnected">
-                <i class="fa-solid fa-circle-dot"></i> <span>Supabase Desconectado (Operando Local)</span>
-              </div>
-
-              <!-- SQL Setup Toggle -->
-              <details style="margin-top: 24px; border-top: 1px solid var(--border-color); padding-top: 16px;">
-                <summary style="font-size: 13px; font-weight: 700; cursor: pointer; color: var(--primary-color);">Ver Estrutura SQL para o Editor Supabase</summary>
-                <p style="font-size: 11px; color: var(--text-secondary); margin-top: 8px; line-height: 1.4;">
-                  Copie e cole o código abaixo no menu <strong>SQL Editor</strong> do seu painel do Supabase para criar as tabelas necessárias antes de conectar:
-                </p>
-                <div class="sql-code-box">create table decorators (
-  id text primary key,
-  name text not null,
-  avatar_url text,
-  membership_level text default 'Membro',
-  location text,
-  instagram text,
-  whatsapp text,
-  phone text,
-  about text,
-  cover_url text,
-  created_at timestamp with time zone default timezone('utc'::text, now()) not null
-);
-
-create table inventory_items (
-  id text primary key,
-  decorator_id text references decorators(id) on delete cascade,
-  name text not null,
-  description text,
-  image_url text,
-  status text check (status in ('Público', 'Privado')),
-  stock_quantity integer default 0,
-  rental_price decimal(10,2) default 0.00,
-  internal_cost decimal(10,2) default 0.00,
-  created_at timestamp with time zone default timezone('utc'::text, now()) not null
-);
-
-create table consumables (
-  id text primary key,
-  decorator_id text references decorators(id) on delete cascade,
-  name text not null,
-  category text not null,
-  current_quantity integer not null,
-  min_quantity integer not null,
-  unit text not null,
-  created_at timestamp with time zone default timezone('utc'::text, now()) not null
-);
-
-create table chat_messages (
-  id text primary key,
-  sender_id text references decorators(id) on delete cascade,
-  receiver_id text references decorators(id) on delete cascade,
-  message text not null,
-  created_at timestamp with time zone default timezone('utc'::text, now()) not null
-);
-
-create table forum_posts (
-  id text primary key,
-  author_id text references decorators(id) on delete cascade,
-  title text not null,
-  content text not null,
-  category text default 'Geral',
-  created_at timestamp with time zone default timezone('utc'::text, now()) not null
-);
-
-create table rental_orders (
-  id text primary key,
-  renter_id text references decorators(id) on delete cascade,
-  owner_id text references decorators(id) on delete cascade,
-  item_id text references inventory_items(id),
-  event_date date,
-  observation text,
-  total_value decimal(10,2) not null,
-  status text default 'Pendente',
-  created_at timestamp with time zone default timezone('utc'::text, now()) not null
-);
-
-create table clients (
-  id text primary key,
-  name text not null,
-  phone text,
-  address text,
-  theme text,
-  total_value decimal(10,2),
-  event_date date,
-  created_at timestamp with time zone default timezone('utc'::text, now()) not null
-);
-
-create table party_events (
-  id text primary key,
-  client_name text not null,
-  phone text,
-  address text,
-  setup_time text,
-  start_time text,
-  theme text,
-  total_value decimal(10,2),
-  event_date date,
-  status text check (status in ('Confirmado', 'Pendente')),
-  items jsonb,
-  created_at timestamp with time zone default timezone('utc'::text, now()) not null
-);
-
-create table kits (
-  id text primary key,
-  decorator_id text references decorators(id) on delete cascade,
-  name text not null,
-  description text,
-  image_url text,
-  value decimal(10,2) default 0.00,
-  items jsonb,
-  created_at timestamp with time zone default timezone('utc'::text, now()) not null
-);</div>
-              </details>
-            </div>
           </div>
         </section>
 

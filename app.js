@@ -49,8 +49,6 @@ window.addEventListener('DOMContentLoaded', async () => {
     db.initSupabase(saved.url, saved.key);
   }
 
-  updateSupabaseStatusIndicator();
-
   // Carregar dados na interface
   updateProfileUI();
   setupEventListeners();
@@ -161,47 +159,6 @@ function setupEventListeners() {
     updateProfileUI();
     addSystemNotification("Perfil atualizado", "Suas informações de decoradora foram atualizadas com sucesso!");
     alert("Perfil atualizado com sucesso!");
-  });
-
-  // Conexão Supabase
-  document.getElementById('btn-connect-supabase').addEventListener('click', () => {
-    const url = document.getElementById('sett-supabase-url').value.trim();
-    const key = document.getElementById('sett-supabase-key').value.trim();
-
-    if (!url || !key) {
-      alert("Por favor, preencha a URL e a ANON KEY para conectar.");
-      return;
-    }
-
-    const success = db.initSupabase(url, key);
-    if (success) {
-      alert("Supabase conectado com sucesso! O sistema recarregará as informações.");
-      updateSupabaseStatusIndicator();
-      switchView('settings');
-    } else {
-      alert("Falha ao inicializar o Supabase. Verifique suas credenciais e console do navegador.");
-    }
-  });
-
-  // Desconectar Supabase
-  document.getElementById('btn-disconnect-supabase').addEventListener('click', () => {
-    db.disconnectSupabase();
-    document.getElementById('sett-supabase-url').value = '';
-    document.getElementById('sett-supabase-key').value = '';
-    updateSupabaseStatusIndicator();
-    alert("Supabase desconectado! Voltando a operar no modo LocalStorage.");
-    switchView('settings');
-  });
-
-  // Popular Supabase Mock
-  document.getElementById('btn-seed-supabase').addEventListener('click', async () => {
-    if (confirm("Deseja popular seu banco Supabase com dados simulados de teste? Isso ajudará você a visualizar o app em ação imediatamente.")) {
-      const res = await db.seedSupabase();
-      alert(res.message);
-      if (res.success) {
-        switchView('analytics');
-      }
-    }
   });
 
   // Formulário de Cadastro/Edição de Item
@@ -1580,24 +1537,7 @@ function updateProfileUI() {
   document.getElementById('current-user-badge').innerHTML = `<i class="fa-solid fa-crown"></i> ${currentDecorator.membership_level}`;
 }
 
-function updateSupabaseStatusIndicator() {
-  const isConnected = db.isSupabaseConnected();
-  const indicator = document.getElementById('supabase-status-indicator');
-  const disconnectBtn = document.getElementById('btn-disconnect-supabase');
-  const seedBtn = document.getElementById('btn-seed-supabase');
 
-  if (isConnected) {
-    indicator.className = "supabase-status connected";
-    indicator.querySelector('span').textContent = "Supabase Conectado (Nuvem Ativa)";
-    disconnectBtn.style.display = "inline-flex";
-    seedBtn.style.display = "inline-flex";
-  } else {
-    indicator.className = "supabase-status disconnected";
-    indicator.querySelector('span').textContent = "Supabase Desconectado (Operando Local)";
-    disconnectBtn.style.display = "none";
-    seedBtn.style.display = "none";
-  }
-}
 
 // ================= DASHBOARD: KPIS MENSAIS + TABELAS DE APOIO =================
 async function loadDashboard() {
